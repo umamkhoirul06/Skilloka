@@ -65,72 +65,87 @@ class _LPKCardState extends State<LPKCard> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: Hero(
-        tag: '${AppAnimations.heroTagLPK}${widget.id}',
-        child: Container(
-          width: 200,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
+    return Hero(
+      tag: '${AppAnimations.heroTagLPK}${widget.id}',
+      child: Container(
+        width: 200,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: AppShapes.cardRadius,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: AppShapes.cardRadius,
+          child: InkWell(
+            onTap: widget.onTap,
             borderRadius: AppShapes.cardRadius,
-            boxShadow: AppShapes.shadowSM,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Logo with verified badge overlay
-              _buildLogoWithBadge(),
-              const SizedBox(height: 12),
-              // Name
-              Text(
-                widget.name,
-                style: AppTypography.titleSmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 6),
-              // Verified Badge
-              if (widget.isVerified) _buildVerifiedBadge(),
-              const SizedBox(height: 8),
-              // Rating
-              Row(
+            splashColor: AppColors.primary.withValues(alpha: 0.1),
+            highlightColor: AppColors.primary.withValues(alpha: 0.05),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star, color: AppColors.warning, size: 14),
-                  const SizedBox(width: 4),
+                  // Logo with verified badge overlay
+                  _buildLogoWithBadge(),
+                  const SizedBox(height: 12),
+                  // Name
                   Text(
-                    '${widget.rating.toStringAsFixed(1)} (${widget.reviewCount})',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                    widget.name,
+                    style: AppTypography.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // Address with map icon
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    color: AppColors.textTertiary,
-                    size: 14,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      widget.address,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                  const SizedBox(height: 6),
+                  // Verified Badge
+                  if (widget.isVerified) _buildVerifiedBadge(),
+                  const SizedBox(height: 8),
+                  // Rating
+                  Row(
+                    children: [
+                      const Icon(Icons.star, color: AppColors.warning, size: 14),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${widget.rating.toStringAsFixed(1)} (${widget.reviewCount})',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  // Address with map icon
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        color: AppColors.textTertiary,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          widget.address,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),

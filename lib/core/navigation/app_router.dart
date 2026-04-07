@@ -9,6 +9,7 @@ import '../../features/home/presentation/pages/home_screen.dart';
 import '../../features/course/presentation/pages/course_detail_screen.dart';
 import '../../features/course/presentation/pages/lpk_detail_screen.dart';
 import '../../features/booking/presentation/pages/booking_screen.dart';
+import '../../features/booking/presentation/pages/bookings_list_screen.dart';
 import '../../features/booking/presentation/pages/payment_screen.dart';
 import '../../features/booking/presentation/pages/booking_success_screen.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
@@ -296,12 +297,3 @@ class MainBottomNavigation extends StatelessWidget {
   }
 }
 
-/// Placeholder screens (to be implemented)
-class BookingsListScreen extends StatelessWidget {
-  const BookingsListScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Bookings')));
-  }
-}

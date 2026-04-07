@@ -67,141 +67,152 @@ class _CourseCardState extends State<CourseCard>
     super.dispose();
   }
 
-  void _handleTapDown(TapDownDetails details) {
-    setState(() => _isPressed = true);
-    _controller.forward();
-  }
-
-  void _handleTapUp(TapUpDetails details) {
-    setState(() => _isPressed = false);
-    _controller.reverse();
-    widget.onTap?.call();
-  }
-
-  void _handleTapCancel() {
-    setState(() => _isPressed = false);
-    _controller.reverse();
+  void _handleHighlightChanged(bool isHighlighted) {
+    setState(() => _isPressed = isHighlighted);
+    if (isHighlighted) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: _handleTapDown,
-      onTapUp: _handleTapUp,
-      onTapCancel: _handleTapCancel,
-      child: AnimatedBuilder(
-        animation: _scaleAnimation,
-        builder: (context, child) =>
-            Transform.scale(scale: _scaleAnimation.value, child: child),
-        child: Hero(
-          tag: '${AppAnimations.heroTagCourse}${widget.id}',
-          child: AnimatedContainer(
-            duration: AppAnimations.fast,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+    return AnimatedBuilder(
+      animation: _scaleAnimation,
+      builder: (context, child) =>
+          Transform.scale(scale: _scaleAnimation.value, child: child),
+      child: Hero(
+        tag: '${AppAnimations.heroTagCourse}${widget.id}',
+        child: AnimatedContainer(
+          duration: AppAnimations.fast,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: AppShapes.cardRadius,
+            boxShadow: _isPressed
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    )
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    )
+                  ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: AppShapes.cardRadius,
+            child: InkWell(
+              onTap: widget.onTap,
+              onHighlightChanged: _handleHighlightChanged,
               borderRadius: AppShapes.cardRadius,
-              boxShadow: _isPressed
-                  ? AppShapes.shadowPressed
-                  : AppShapes.shadowMD,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Hero Image with parallax effect
-                _buildHeroImage(),
-                // Content
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Category Badge
-                      if (widget.category != null)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _getCategoryColor().withValues(alpha: 0.15),
-                            borderRadius: AppShapes.chipRadius,
-                          ),
-                          child: Text(
-                            widget.category!,
-                            style: AppTypography.badge.copyWith(
-                              color: _getCategoryColor(),
+              splashColor: AppColors.primary.withValues(alpha: 0.1),
+              highlightColor: AppColors.primary.withValues(alpha: 0.05),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Hero Image with parallax effect
+                  _buildHeroImage(),
+                  // Content
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Category Badge
+                        if (widget.category != null)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _getCategoryColor().withValues(alpha: 0.15),
+                              borderRadius: AppShapes.chipRadius,
+                            ),
+                            child: Text(
+                              widget.category!,
+                              style: AppTypography.badge.copyWith(
+                                color: _getCategoryColor(),
+                              ),
                             ),
                           ),
+                        // Title
+                        Text(
+                          widget.title,
+                          style: AppTypography.titleSmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      // Title
-                      Text(
-                        widget.title,
-                        style: AppTypography.titleSmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      // LPK Name
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              widget.lpkName,
-                              style: AppTypography.bodySmall.copyWith(
+                        const SizedBox(height: 4),
+                        // LPK Name
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.lpkName,
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (widget.isVerified)
+                              Container(
+                                margin: const EdgeInsets.only(left: 4),
+                                child: const Icon(
+                                  Icons.verified,
+                                  color: AppColors.success,
+                                  size: 14,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // Rating & Distance
+                        Row(
+                          children: [
+                            // Rating
+                            _buildRatingStars(),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${widget.rating.toStringAsFixed(1)} (${widget.reviewCount})',
+                              style: AppTypography.labelSmall.copyWith(
                                 color: AppColors.textSecondary,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          if (widget.isVerified)
-                            Container(
-                              margin: const EdgeInsets.only(left: 4),
-                              child: const Icon(
-                                Icons.verified,
-                                color: AppColors.success,
-                                size: 14,
+                            const SizedBox(width: 12),
+                            // Distance
+                            const Icon(
+                              Icons.location_on_outlined,
+                              size: 14,
+                              color: AppColors.textTertiary,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${widget.distanceKm.toStringAsFixed(1)} km',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: AppColors.textSecondary,
                               ),
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      // Rating & Distance
-                      Row(
-                        children: [
-                          // Rating
-                          _buildRatingStars(),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${widget.rating.toStringAsFixed(1)} (${widget.reviewCount})',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          // Distance
-                          const Icon(
-                            Icons.location_on_outlined,
-                            size: 14,
-                            color: AppColors.textTertiary,
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            '${widget.distanceKm.toStringAsFixed(1)} km',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      // Price with rolling animation
-                      RollingPrice(price: widget.price),
-                    ],
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        // Price with rolling animation
+                        RollingPrice(price: widget.price),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

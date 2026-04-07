@@ -30,6 +30,14 @@ class CourseController extends BaseController
         return $this->paginated($courses, CourseResource::class);
     }
 
+    public function show(string $id)
+    {
+        $course = Course::with(['lpk.location', 'category', 'schedules'])
+            ->findOrFail($id);
+
+        return $this->success(new CourseResource($course));
+    }
+
     // Helper for pagination in BaseController might need update to accept resource class
     // Or just return standard resource collection
 

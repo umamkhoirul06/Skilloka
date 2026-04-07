@@ -221,6 +221,7 @@ class LPKDetailScreen extends StatelessWidget {
                     height: 280,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.only(right: 16),
                       itemCount: 3,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (context, index) {

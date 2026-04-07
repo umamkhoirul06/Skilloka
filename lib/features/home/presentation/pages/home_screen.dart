@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
               floating: true,
               backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               elevation: 0,
-              toolbarHeight: 120,
+              toolbarHeight: 150,
               flexibleSpace: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -216,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildLPKList() {
     return SizedBox(
-      height: 200,
+      height: 240,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
