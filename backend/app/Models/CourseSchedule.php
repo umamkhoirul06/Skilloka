@@ -16,8 +16,19 @@ class CourseSchedule extends Model
         'end_date' => 'date',
     ];
 
+    /*
+    |--------------------------------------------------------------------------
+    | RELATION
+    |--------------------------------------------------------------------------
+    */
+
     public function course()
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
     }
 }

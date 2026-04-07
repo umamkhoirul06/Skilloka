@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use App\Models\Course;
 use App\Models\Category;
 
@@ -16,11 +17,8 @@ class CourseController extends Controller
     {
         $user = auth('web')->user();
 
-        // Get courses for the current tenant
         $courses = Course::with('category')
-            ->when($user->tenant_id, function ($query) use ($user) {
-                return $query->where('tenant_id', $user->tenant_id);
-            })
+            ->where('tenant_id', $user->tenant_id)
             ->latest()
             ->paginate(10);
 
@@ -46,12 +44,20 @@ class CourseController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'duration_hours' => 'required|integer|min:1',
-            'max_participants' => 'required|integer|min:1',
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => 'required|exists:categories,id',
+            'level' => 'required|in:beginner,intermediate,advanced',
         ]);
 
         $user = auth('web')->user();
+
+        // pastikan user punya tenant & lpk
+        if (!$user->tenant_id || !$user->lpk_id) {
+            abort(500, 'User belum terhubung ke tenant / LPK');
+        }
+
         $validated['tenant_id'] = $user->tenant_id;
+        $validated['lpk_id'] = $user->lpk_id;
+        $validated['slug'] = Str::slug($request->title);
         $validated['is_active'] = true;
 
         Course::create($validated);
@@ -88,10 +94,12 @@ class CourseController extends Controller
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'duration_hours' => 'required|integer|min:1',
-            'max_participants' => 'required|integer|min:1',
-            'category_id' => 'nullable|exists:categories,id',
+            'category_id' => 'required|exists:categories,id',
+            'level' => 'required|in:beginner,intermediate,advanced',
             'is_active' => 'boolean',
         ]);
+
+        $validated['slug'] = Str::slug($request->title);
 
         $course->update($validated);
 
